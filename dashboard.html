@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Smart Campus | Deani</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* PALETTE BIRU DONGKER KALEM - Navy & Soft Blue */
+    :root {
+      --navy-deep: #0A192F;
+      --navy-soft: #112240;
+      --navy-muted: #1E3A5F;
+      --blue-sky: #64FFDA;
+      --blue-soft: #7C9DF2;
+      --blue-pale: #A8C3F8;
+      --gray-bg: #F0F4FC;
+      --card-white: #FFFFFF;
+      --text-dark: #172A45;
+      --text-gray: #495670;
+      --text-light: #8892B0;
+      --border-soft: #E2E8F0;
+      --shadow-calm: 0 10px 25px -5px rgba(10, 25, 47, 0.08), 0 8px 10px -6px rgba(10, 25, 47, 0.02);
+      --shadow-hover: 0 20px 35px -10px rgba(10, 25, 47, 0.15);
+    }
+
+    body.dark {
+      --gray-bg: #0A0F1C;
+      --card-white: #111B2E;
+      --text-dark: #E6F1FF;
+      --text-gray: #98A9C7;
+      --text-light: #6B7FA8;
+      --border-soft: #1E2A44;
+      --shadow-calm: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+      --navy-soft: #0F172A;
+    }
+
+    body {
+      background: var(--gray-bg);
+      color: var(--text-dark);
+      padding-bottom: 80px;
+      transition: background 0.3s, color 0.2s;
+    }
+
+    .navbar {
+      background: var(--card-white);
+      padding: 16px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-calm);
+    }
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--navy-deep);
+      letter-spacing: -0.3px;
+    }
+    body.dark .logo {
+      color: var(--blue-sky);
+    }
+    .logo span {
+      color: var(--blue-soft);
+      font-weight: 800;
+    }
+    .nav-icons {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+    .notif-icon {
+      position: relative;
+      cursor: pointer;
+      font-size: 1.4rem;
+      color: var(--text-gray);
+      transition: transform 0.2s;
+    }
+    .notif-icon:hover { transform: scale(1.05); }
+    .badge {
+      position: absolute;
+      top: -8px;
+      right: -12px;
+      background: var(--navy-muted);
+      color: white;
+      font-size: 0.6rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 20px;
+      min-width: 18px;
+      text-align: center;
+    }
+    #themeToggle {
+      cursor: pointer;
+      font-size: 1.3rem;
+      transition: transform 0.2s;
+      color: var(--text-gray);
+    }
+    #themeToggle:hover { transform: rotate(15deg); }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .card {
+      background: var(--card-white);
+      border-radius: 28px;
+      padding: 22px 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-calm);
+      transition: all 0.25s ease;
+      border: 1px solid var(--border-soft);
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+    }
+    .welcome-card {
+      background: linear-gradient(135deg, var(--navy-deep) 0%, var(--navy-soft) 100%);
+      color: white;
+      text-align: center;
+      border: none;
+    }
+    
+    /* Avatar dengan dukungan foto */
+    .avatar-container {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 12px;
+    }
+    .avatar {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--blue-sky);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+      background: var(--navy-soft);
+    }
+    .avatar-edit-btn {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      background: var(--blue-sky);
+      border: none;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s;
+      color: var(--navy-deep);
+      font-weight: bold;
+    }
+    .avatar-edit-btn:hover {
+      transform: scale(1.1);
+    }
+    
+    .welcome-card h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .welcome-card p {
+      opacity: 0.85;
+      font-size: 0.85rem;
+      color: var(--blue-pale);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--card-white);
+      padding: 16px 8px;
+      border-radius: 24px;
+      text-align: center;
+      box-shadow: var(--shadow-calm);
+      border: 1px solid var(--border-soft);
+      transition: all 0.2s;
+    }
+    .stat-card:hover {
+      background: var(--navy-deep);
+      color: white;
+      transform: translateY(-2px);
+    }
+    .stat-card:hover .stat-value {
+      color: var(--blue-sky);
+    }
+    .stat-icon {
+      font-size: 1.8rem;
+      margin-bottom: 6px;
+    }
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--navy-deep);
+      transition: color 0.2s;
+    }
+    .stat-label {
+      font-size: 0.7rem;
+      color: var(--text-gray);
+      font-weight: 500;
+    }
+    .stat-card:hover .stat-label {
+      color: var(--blue-pale);
+    }
+
+    .progress-item {
+      margin-bottom: 18px;
+    }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: var(--text-gray);
+    }
+    .progress-track {
+      height: 8px;
+      background: var(--border-soft);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--navy-muted), var(--blue-soft));
+      width: 0%;
+      border-radius: 20px;
+      transition: width 0.5s ease;
+    }
+
+    .jadwal-hari-ini {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .jadwal-item-small {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .jadwal-item-small:last-child {
+      border-bottom: none;
+    }
+    .jadwal-time {
+      font-size: 0.7rem;
+      color: var(--blue-soft);
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+    .jadwal-mk {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin: 5px 0 3px;
+      color: var(--text-dark);
+    }
+    .jadwal-ruang {
+      font-size: 0.7rem;
+      color: var(--text-gray);
+    }
+
+    .recent-tugas-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .recent-tugas-item:last-child {
+      border-bottom: none;
+    }
+    .recent-tugas-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+    }
+    .recent-tugas-status {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .recent-tugas-status.pending {
+      background: #F59E0B;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+    }
+    .recent-tugas-status.completed {
+      background: #10B981;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+    }
+    .recent-tugas-nama {
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--text-dark);
+    }
+    .recent-tugas-deadline {
+      font-size: 0.68rem;
+      color: var(--text-gray);
+      margin-top: 3px;
+    }
+    .view-all-link {
+      display: inline-block;
+      margin-top: 15px;
+      color: var(--navy-muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+    .view-all-link:hover {
+      color: var(--blue-soft);
+    }
+
+    .quote-text {
+      font-style: normal;
+      padding: 14px 16px;
+      background: var(--gray-bg);
+      border-radius: 24px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--navy-deep);
+      border-left: 4px solid var(--blue-soft);
+    }
+    body.dark .quote-text {
+      background: var(--navy-soft);
+      color: var(--blue-pale);
+    }
+
+    .fab {
+      position: fixed;
+      bottom: 85px;
+      right: 20px;
+      width: 56px;
+      height: 56px;
+      background: var(--navy-deep);
+      border: none;
+      border-radius: 28px;
+      color: white;
+      font-size: 1.8rem;
+      font-weight: 400;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(10, 25, 47, 0.25);
+      transition: all 0.2s;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .fab:hover {
+      transform: scale(1.05);
+      background: var(--navy-muted);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card-white);
+      backdrop-filter: blur(12px);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 20px 22px;
+      border-top: 1px solid var(--border-soft);
+    }
+    .nav-item {
+      text-decoration: none;
+      color: var(--text-gray);
+      font-size: 0.7rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .nav-item.active {
+      color: var(--navy-deep);
+      transform: translateY(-2px);
+    }
+    body.dark .nav-item.active {
+      color: var(--blue-sky);
+    }
+    .nav-item span:first-child {
+      font-size: 1.4rem;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy-deep);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      display: none;
+      z-index: 999;
+      white-space: nowrap;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-gray);
+      font-size: 0.85rem;
+    }
+
+    /* File input hidden */
+    #avatarInput {
+      display: none;
+    }
+
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--border-soft);
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--blue-soft);
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo"> <span>Smart</span>Campus</div>
+    <div class="nav-icons">
+      <div class="notif-icon" onclick="location.href='notifikasi.html'">
+        🔔 <span id="notifBadge" class="badge">3</span>
+      </div>
+      <div id="themeToggle">🌙</div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- Profile Card dengan Foto -->
+    <div class="card welcome-card">
+      <div class="avatar-container">
+        <img id="profileAvatar" class="avatar" src="https://ui-avatars.com/api/?background=64FFDA&color=0A192F&rounded=true&size=90&bold=true&name=DN" alt="Profile">
+        <button class="avatar-edit-btn" onclick="document.getElementById('avatarInput').click()">✎</button>
+      </div>
+      <input type="file" id="avatarInput" accept="deani.jpeg*" style="display: none;">
+      <h2 id="greetingText">Halo, Deani 👋</h2>
+      <p>Kelola jadwal & tugas dengan tenang. Tetap fokus dan konsisten.</p>
+    </div>
+
+    <!-- Statistik -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">📘</div>
+        <div class="stat-value" id="totalTugas">0</div>
+        <div class="stat-label">Total Tugas</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">✓</div>
+        <div class="stat-value" id="tugasSelesai">0</div>
+        <div class="stat-label">Selesai</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📅</div>
+        <div class="stat-value" id="jadwalHariIniCount">0</div>
+        <div class="stat-label">Jadwal Hari Ini</div>
+      </div>
+    </div>
+
+    <!-- Jadwal Hari Ini -->
+    <div class="card">
+      <h2 style="font-size: 1.3rem; margin-bottom: 12px;">📅 Jadwal Hari Ini</h2>
+      <div id="jadwalHariIni" class="jadwal-hari-ini"></div>
+    </div>
+
+    <!-- Progress Tugas -->
+    <div class="card">
+      <h2 style="font-size: 1.3rem; margin-bottom: 12px;">📊 Progress Tugas</h2>
+      <div id="progressContainer"></div>
+    </div>
+
+    <!-- Daftar Tugas Terbaru -->
+    <div class="card">
+      <h2 style="font-size: 1.3rem; margin-bottom: 12px;">📋 Tugas Terbaru</h2>
+      <div id="recentTugasList"></div>
+      <a href="tugas.html" class="view-all-link">Lihat semua tugas →</a>
+    </div>
+
+    <!-- Motivasi -->
+    <div class="card">
+      <h2 style="font-size: 1.3rem; margin-bottom: 12px;">💡 Motivasi Hari Ini</h2>
+      <p id="quote" class="quote-text">Loading...</p>
+    </div>
+  </div>
+
+  <button class="fab" onclick="showQuickAdd()">+</button>
+
+  <nav class="bottom-nav">
+    <a href="dashboard.html" class="nav-item active">🏠 Home</a>
+    <a href="jadwal.html" class="nav-item">📅 Jadwal</a>
+    <a href="tugas.html" class="nav-item">📚 Tugas</a>
+    <a href="profil.html" class="nav-item">👤 Profil</a>
+  </nav>
+
+  <div id="toast"></div>
+
+  <script>
+    // Data jadwal mata kuliah
+    const jadwalMataKuliah = [
+      { hari: "Senin", mata_kuliah: "Analisa & Perancangan Sistem Informasi", jam_mulai: "07:30", jam_selesai: "10:00", ruangan: "R.301" },
+      { hari: "Senin", mata_kuliah: "KPAM IV (PAL)", jam_mulai: "10:10", jam_selesai: "11:00", ruangan: "R.202" },
+      { hari: "Selasa", mata_kuliah: "Sistem Informasi Akuntansi", jam_mulai: "07:30", jam_selesai: "10:00", ruangan: "R.105" },
+      { hari: "Selasa", mata_kuliah: "Instalasi Komputer & Jaringan", jam_mulai: "10:10", jam_selesai: "11:50", ruangan: "Lab Komputer" },
+      { hari: "Selasa", mata_kuliah: "Pemrograman Web Mobile", jam_mulai: "13:30", jam_selesai: "16:00", ruangan: "Lab Mobile" },
+      { hari: "Rabu", mata_kuliah: "Tidak Ada Jadwal", jam_mulai: "-", jam_selesai: "-", ruangan: "-", libur: true },
+      { hari: "Kamis", mata_kuliah: "Manajemen Keuangan", jam_mulai: "07:30", jam_selesai: "10:00", ruangan: "R.208" },
+      { hari: "Kamis", mata_kuliah: "Perilaku Organisasi", jam_mulai: "10:10", jam_selesai: "11:50", ruangan: "R.209" },
+      { hari: "Kamis", mata_kuliah: "Pendidikan Agama Islam II", jam_mulai: "13:30", jam_selesai: "15:15", ruangan: "R.101" },
+      { hari: "Jumat", mata_kuliah: "Pemrograman WEB II", jam_mulai: "07:30", jam_selesai: "10:00", ruangan: "Lab Web" }
+    ];
+
+    let tugasData = [];
+
+    function loadTugasFromStorage() {
+      const stored = localStorage.getItem('tugasSmartCampus');
+      if (stored) {
+        tugasData = JSON.parse(stored);
+      } else {
+        tugasData = [
+          { id: 1, nama: "Final Project Smart Campus Mobile", matkul: "Pemrograman Web", deadline: "2024-12-20", completed: false },
+          { id: 2, nama: "UAS Pemrograman WEB II", matkul: "Pemrograman Web", deadline: "2024-12-25", completed: false },
+          { id: 3, nama: "ERD & Implementasi Basis Data", matkul: "Basis Data", deadline: "2024-12-18", completed: true },
+          { id: 4, nama: "Dokumen SKPL Analisa Sistem", matkul: "Analisa Sistem", deadline: "2024-12-22", completed: false },
+          { id: 5, nama: "Laporan Praktikum Jaringan", matkul: "Jaringan Komputer", deadline: "2024-12-19", completed: true },
+          { id: 6, nama: "Laporan Akhir KPAM", matkul: "KPAM", deadline: "2024-12-28", completed: false }
+        ];
+        saveTugasToStorage();
+      }
+    }
+
+    function saveTugasToStorage() {
+      localStorage.setItem('tugasSmartCampus', JSON.stringify(tugasData));
+    }
+
+    function formatTanggal(tanggal) {
+      if (!tanggal) return 'Tidak ada deadline';
+      const tgl = new Date(tanggal);
+      const options = { day: 'numeric', month: 'long', year: 'numeric' };
+      return tgl.toLocaleDateString('id-ID', options);
+    }
+
+    function isDeadlineMendekat(deadline) {
+      if (!deadline) return false;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const deadlineDate = new Date(deadline);
+      const diffTime = deadlineDate - today;
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      return diffDays >= 0 && diffDays <= 3;
+    }
+
+    function tampilkanJadwalHariIni() {
+      const container = document.getElementById('jadwalHariIni');
+      const hariMap = { 0: "Minggu", 1: "Senin", 2: "Selasa", 3: "Rabu", 4: "Kamis", 5: "Jumat", 6: "Sabtu" };
+      const today = hariMap[new Date().getDay()];
+      
+      const jadwalToday = jadwalMataKuliah.filter(j => j.hari === today && !j.libur);
+      
+      if (jadwalToday.length === 0) {
+        container.innerHTML = `<div class="empty-state">🌊 Tidak ada jadwal hari ini<br>Santai atau kerjakan tugas yuk.</div>`;
+        document.getElementById('jadwalHariIniCount').textContent = '0';
+        return;
+      }
+      
+      container.innerHTML = jadwalToday.map(j => `
+        <div class="jadwal-item-small">
+          <div class="jadwal-time">🕐 ${j.jam_mulai} - ${j.jam_selesai}</div>
+          <div class="jadwal-mk">📖 ${j.mata_kuliah}</div>
+          <div class="jadwal-ruang">📍 ${j.ruangan}</div>
+        </div>
+      `).join('');
+      
+      document.getElementById('jadwalHariIniCount').textContent = jadwalToday.length;
+    }
+
+    function tampilkanProgressTugas() {
+      const container = document.getElementById('progressContainer');
+      const total = tugasData.length;
+      const selesai = tugasData.filter(t => t.completed).length;
+      const percent = total > 0 ? Math.round((selesai / total) * 100) : 0;
+      
+      document.getElementById('totalTugas').textContent = total;
+      document.getElementById('tugasSelesai').textContent = selesai;
+      
+      container.innerHTML = `
+        <div class="progress-item">
+          <div class="progress-header">
+            <span>📈 Progress Keseluruhan</span>
+            <span>${selesai}/${total} (${percent}%)</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: ${percent}%"></div>
+          </div>
+        </div>
+        <div style="margin-top: 18px;">
+          ${tugasData.slice(0, 4).map(t => `
+            <div class="progress-item">
+              <div class="progress-header">
+                <span>${t.nama.length > 30 ? t.nama.substring(0, 30) + '...' : t.nama}</span>
+                <span>${t.completed ? '✅ Selesai' : '⏳ Pending'}</span>
+              </div>
+            </div>
+          `).join('')}
+          ${tugasData.length > 4 ? '<div style="text-align:center; margin-top:10px; font-size:11px; color:var(--text-gray);">dan ' + (tugasData.length - 4) + ' tugas lainnya</div>' : ''}
+        </div>
+      `;
+    }
+
+    function tampilkanTugasTerbaru() {
+      const container = document.getElementById('recentTugasList');
+      const sortedTugas = [...tugasData].sort((a, b) => {
+        if (a.completed !== b.completed) return a.completed ? 1 : -1;
+        if (a.deadline && b.deadline) return new Date(a.deadline) - new Date(b.deadline);
+        return 0;
+      });
+      
+      const recentTugas = sortedTugas.slice(0, 5);
+      
+      if (recentTugas.length === 0) {
+        container.innerHTML = `<div class="empty-state">📭 Belum ada tugas, selamat beristirahat ✨</div>`;
+        return;
+      }
+      
+      container.innerHTML = recentTugas.map(t => {
+        const mendekat = !t.completed && isDeadlineMendekat(t.deadline);
+        return `
+          <div class="recent-tugas-item">
+            <div class="recent-tugas-info">
+              <div class="recent-tugas-status ${t.completed ? 'completed' : 'pending'}"></div>
+              <div>
+                <div class="recent-tugas-nama">${t.nama.length > 35 ? t.nama.substring(0, 35) + '...' : t.nama}</div>
+                <div class="recent-tugas-deadline">
+                  📚 ${t.matkul} • 📅 ${t.deadline ? formatTanggal(t.deadline) : 'Tanpa deadline'}
+                  ${mendekat ? ' ⚡ Mendekat' : ''}
+                </div>
+              </div>
+            </div>
+            <div>${t.completed ? '✓' : '○'}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const quotes = [
+      "🌊 Konsistensi kecil setiap hari lebih baik daripada ledakan sesekali.",
+      "💙 Jangan bandingkan progressmu dengan orang lain, fokus pada versi terbaik dirimu.",
+      "📖 Belajar itu perjalanan, bukan perlombaan. Nikmati prosesnya.",
+      "🎯 Selesaikan satu tugas hari ini, besok akan terasa lebih ringan.",
+      "✨ Jadwal yang rapi, pikiran yang tenang. Mulai dari sekarang.",
+      "🌙 Malam adalah waktu yang tepat untuk refleksi dan merencanakan esok.",
+      "💪 Tugas boleh banyak, tapi semangatmu harus tetap satu: BISA!"
+    ];
+
+    function updateQuote() {
+      const quoteEl = document.getElementById('quote');
+      if (quoteEl) {
+        const random = Math.floor(Math.random() * quotes.length);
+        quoteEl.innerHTML = `❝ ${quotes[random]} ❞`;
+      }
+    }
+
+    function updateGreeting() {
+      const hour = new Date().getHours();
+      let greeting = '';
+      if (hour < 12) greeting = 'Selamat pagi 🌊';
+      else if (hour < 18) greeting = 'Selamat siang ☀️';
+      else greeting = 'Selamat malam 🌙';
+      
+      const greetingEl = document.getElementById('greetingText');
+      if (greetingEl) {
+        greetingEl.innerHTML = `${greeting}, Deani! 👋`;
+      }
+    }
+
+    // Fungsi untuk ganti foto profil
+    function setupAvatarUpload() {
+      const avatarInput = document.getElementById('avatarInput');
+      const avatarImg = document.getElementById('profileAvatar');
+      
+      // Load saved avatar from localStorage
+      const savedAvatar = localStorage.getItem('userAvatar');
+      if (savedAvatar) {
+        avatarImg.src = savedAvatar;
+      }
+      
+      avatarInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file && file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          reader.onload = function(event) {
+            const imgData = event.target.result;
+            avatarImg.src = imgData;
+            localStorage.setItem('userAvatar', imgData);
+            showToast('📸 Foto profil berhasil diubah!');
+          };
+          reader.readAsDataURL(file);
+        } else {
+          showToast('❌ Pilih file gambar yang valid!');
+        }
+      });
+    }
+
+    function showQuickAdd() {
+      showToast('✨ Tambah tugas cepat: buka halaman Tugas');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.style.display = 'block';
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, 2000);
+    }
+
+    function initTheme() {
+      const darkMode = localStorage.getItem('darkMode') === 'enabled';
+      if (darkMode) {
+        document.body.classList.add('dark');
+        const themeToggle = document.getElementById('themeToggle');
+        if (themeToggle) themeToggle.textContent = '☀️';
+      }
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('dark');
+      const isDark = document.body.classList.contains('dark');
+      localStorage.setItem('darkMode', isDark ? 'enabled' : 'disabled');
+      const themeToggle = document.getElementById('themeToggle');
+      if (themeToggle) themeToggle.textContent = isDark ? '☀️' : '🌙';
+      showToast(isDark ? '🌙 Mode gelap aktif' : '☀️ Mode terang aktif');
+    }
+
+    function updateNotifBadge() {
+      const pendingCount = tugasData.filter(t => !t.completed && isDeadlineMendekat(t.deadline)).length;
+      const badge = document.getElementById('notifBadge');
+      if (badge) {
+        badge.textContent = pendingCount + 2;
+      }
+    }
+
+    function refreshDashboard() {
+      loadTugasFromStorage();
+      tampilkanJadwalHariIni();
+      tampilkanProgressTugas();
+      tampilkanTugasTerbaru();
+      updateQuote();
+      updateGreeting();
+      updateNotifBadge();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      refreshDashboard();
+      setupAvatarUpload();
+      
+      const themeToggle = document.getElementById('themeToggle');
+      if (themeToggle) {
+        themeToggle.addEventListener('click', toggleTheme);
+      }
+      
+      setInterval(() => {
+        updateQuote();
+      }, 12000);
+      
+      window.addEventListener('pageshow', () => {
+        refreshDashboard();
+      });
+      
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'tugasSmartCampus') refreshDashboard();
+      });
+    });
+  </script>
+</body>
+</html>

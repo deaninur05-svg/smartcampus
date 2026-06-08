@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifikasi - Smart Campus | Deani</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* PALETTE BIRU DONGKER KALEM */
+    :root {
+      --navy-deep: #0A192F;
+      --navy-soft: #112240;
+      --navy-muted: #1E3A5F;
+      --blue-sky: #64FFDA;
+      --blue-soft: #7C9DF2;
+      --blue-pale: #A8C3F8;
+      --gray-bg: #F0F4FC;
+      --card-white: #FFFFFF;
+      --text-dark: #172A45;
+      --text-gray: #495670;
+      --text-light: #8892B0;
+      --border-soft: #E2E8F0;
+      --shadow-calm: 0 10px 25px -5px rgba(10, 25, 47, 0.08), 0 8px 10px -6px rgba(10, 25, 47, 0.02);
+      --shadow-hover: 0 20px 35px -10px rgba(10, 25, 47, 0.15);
+      --danger: #EF4444;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --info: #3B82F6;
+    }
+
+    body.dark {
+      --gray-bg: #0A0F1C;
+      --card-white: #111B2E;
+      --text-dark: #E6F1FF;
+      --text-gray: #98A9C7;
+      --text-light: #6B7FA8;
+      --border-soft: #1E2A44;
+      --shadow-calm: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+
+    body {
+      background: var(--gray-bg);
+      color: var(--text-dark);
+      padding-bottom: 80px;
+      transition: background 0.3s, color 0.2s;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: var(--card-white);
+      padding: 16px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-calm);
+    }
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--navy-deep);
+      letter-spacing: -0.3px;
+    }
+    body.dark .logo {
+      color: var(--blue-sky);
+    }
+    .logo span {
+      color: var(--blue-soft);
+      font-weight: 800;
+    }
+    .nav-icons {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+    .notif-icon {
+      position: relative;
+      cursor: pointer;
+      font-size: 1.4rem;
+      color: var(--text-gray);
+      transition: transform 0.2s;
+    }
+    .notif-icon:hover { transform: scale(1.05); }
+    .badge {
+      position: absolute;
+      top: -8px;
+      right: -12px;
+      background: var(--navy-muted);
+      color: white;
+      font-size: 0.6rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 20px;
+      min-width: 18px;
+      text-align: center;
+    }
+    #themeToggle {
+      cursor: pointer;
+      font-size: 1.3rem;
+      transition: transform 0.2s;
+      color: var(--text-gray);
+    }
+    #themeToggle:hover { transform: rotate(15deg); }
+
+    /* Container */
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Card */
+    .card {
+      background: var(--card-white);
+      border-radius: 28px;
+      padding: 22px 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-calm);
+      transition: all 0.25s ease;
+      border: 1px solid var(--border-soft);
+    }
+
+    h2 {
+      font-size: 1.3rem;
+      margin-bottom: 18px;
+      color: var(--navy-deep);
+    }
+    body.dark h2 {
+      color: var(--blue-sky);
+    }
+
+    /* Notifikasi Item */
+    .notif-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border-soft);
+      transition: background 0.2s;
+    }
+    .notif-item:last-child {
+      border-bottom: none;
+    }
+    .notif-item:hover {
+      background: var(--gray-bg);
+      margin: 0 -8px;
+      padding: 16px 8px;
+      border-radius: 20px;
+    }
+
+    .notif-icon-custom {
+      width: 48px;
+      height: 48px;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+    .notif-icon-custom.task {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--warning);
+    }
+    .notif-icon-custom.schedule {
+      background: rgba(59, 130, 246, 0.15);
+      color: var(--info);
+    }
+    .notif-icon-custom.reminder {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+    }
+    .notif-icon-custom.announcement {
+      background: rgba(100, 255, 218, 0.15);
+      color: var(--blue-sky);
+    }
+
+    .notif-content {
+      flex: 1;
+    }
+    .notif-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+      color: var(--text-dark);
+    }
+    .notif-message {
+      font-size: 0.8rem;
+      color: var(--text-gray);
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+    .notif-time {
+      font-size: 0.65rem;
+      color: var(--text-light);
+    }
+    .notif-status {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-left: 8px;
+    }
+    .notif-status.unread {
+      background: var(--blue-sky);
+      box-shadow: 0 0 0 2px rgba(100, 255, 218, 0.3);
+    }
+    .notif-status.read {
+      background: var(--text-light);
+    }
+
+    /* Tombol hapus semua */
+    .clear-btn {
+      background: transparent;
+      border: 1px solid var(--border-soft);
+      padding: 8px 16px;
+      border-radius: 40px;
+      font-size: 0.75rem;
+      color: var(--text-gray);
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 16px;
+    }
+    .clear-btn:hover {
+      background: var(--danger);
+      color: white;
+      border-color: var(--danger);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 50px 20px;
+      color: var(--text-gray);
+    }
+    .empty-state-icon {
+      font-size: 3rem;
+      margin-bottom: 12px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card-white);
+      backdrop-filter: blur(12px);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 20px 22px;
+      border-top: 1px solid var(--border-soft);
+    }
+    .nav-item {
+      text-decoration: none;
+      color: var(--text-gray);
+      font-size: 0.7rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .nav-item.active {
+      color: var(--navy-deep);
+      transform: translateY(-2px);
+    }
+    body.dark .nav-item.active {
+      color: var(--blue-sky);
+    }
+    .nav-item span:first-child {
+      font-size: 1.4rem;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy-deep);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      display: none;
+      z-index: 999;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo"><span>Smart</span>Campus</div>
+    <div class="nav-icons">
+      <div class="notif-icon" onclick="location.href='notifikasi.html'">🔔 <span class="badge" id="notifBadge">3</span></div>
+      <div id="themeToggle">🌙</div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <h2>🔔 Notifikasi</h2>
+        <button class="clear-btn" id="clearAllBtn">Hapus Semua</button>
+      </div>
+      <div id="notifList"></div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <a href="dashboard.html" class="nav-item">🏠 Home</a>
+    <a href="jadwal.html" class="nav-item">📅 Jadwal</a>
+    <a href="tugas.html" class="nav-item">📚 Tugas</a>
+    <a href="profil.html" class="nav-item">👤 Profil</a>
+  </nav>
+
+  <div id="toast"></div>
+
+  <script>
+    // Data notifikasi awal
+    let notifikasiData = [
+      { 
+        id: 1, 
+        type: 'task', 
+        title: '📝 Tugas Mendekati Deadline', 
+        message: 'Tugas "Final Project Smart Campus Mobile" deadline 3 hari lagi! Segera selesaikan yuk.', 
+        time: '2 jam yang lalu', 
+        read: false 
+      },
+      { 
+        id: 2, 
+        type: 'schedule', 
+        title: '📅 Jadwal Hari Ini', 
+        message: 'Hari ini ada kuliah Pemrograman WEB II jam 07:30 di Lab Web.', 
+        time: '5 jam yang lalu', 
+        read: false 
+      },
+      { 
+        id: 3, 
+        type: 'reminder', 
+        title: '⏰ Reminder Ujian', 
+        message: 'UAS Pemrograman WEB II akan dilaksanakan pada 25 Desember 2024.', 
+        time: 'Kemarin', 
+        read: true 
+      },
+      { 
+        id: 4, 
+        type: 'announcement', 
+        title: '📢 Pengumuman Akademik', 
+        message: 'Libur semester akan dimulai tanggal 30 Desember 2024. Selamat ujian!', 
+        time: '2 hari yang lalu', 
+        read: true 
+      },
+      { 
+        id: 5, 
+        type: 'task', 
+        title: '✅ Tugas Selesai', 
+        message: 'Selamat! Tugas "ERD & Implementasi Basis Data" telah selesai kamu kerjakan.', 
+        time: '3 hari yang lalu', 
+        read: true 
+      }
+    ];
+
+    // Icon mapping
+    function getIconByType(type) {
+      switch(type) {
+        case 'task': return '📋';
+        case 'schedule': return '📅';
+        case 'reminder': return '⏰';
+        case 'announcement': return '📢';
+        default: return '🔔';
+      }
+    }
+
+    function getIconBgClass(type) {
+      switch(type) {
+        case 'task': return 'task';
+        case 'schedule': return 'schedule';
+        case 'reminder': return 'reminder';
+        case 'announcement': return 'announcement';
+        default: return 'task';
+      }
+    }
+
+    // Render notifikasi
+    function renderNotifikasi() {
+      const container = document.getElementById('notifList');
+      
+      if (notifikasiData.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">🔕</div>
+            <p>Tidak ada notifikasi</p>
+            <p style="font-size: 12px; margin-top: 8px;">Semua tugas dan jadwal sudah aman~</p>
+          </div>
+        `;
+        updateBadge();
+        return;
+      }
+
+      container.innerHTML = notifikasiData.map(notif => `
+        <div class="notif-item" data-id="${notif.id}">
+          <div class="notif-icon-custom ${getIconBgClass(notif.type)}">
+            ${getIconByType(notif.type)}
+          </div>
+          <div class="notif-content">
+            <div class="notif-title">
+              ${notif.title}
+              <span class="notif-status ${notif.read ? 'read' : 'unread'}"></span>
+            </div>
+            <div class="notif-message">${notif.message}</div>
+            <div class="notif-time">${notif.time}</div>
+          </div>
+          <div style="cursor: pointer;" onclick="markAsRead(${notif.id})">${!notif.read ? '●' : '○'}</div>
+        </div>
+      `).join('');
+      
+      updateBadge();
+    }
+
+    // Tandai sebagai sudah dibaca
+    function markAsRead(id) {
+      const notif = notifikasiData.find(n => n.id === id);
+      if (notif && !notif.read) {
+        notif.read = true;
+        renderNotifikasi();
+        saveToLocalStorage();
+        showToast('✅ Notifikasi ditandai sudah dibaca');
+      }
+    }
+
+    // Hapus semua notifikasi
+    function clearAllNotifications() {
+      if (notifikasiData.length > 0) {
+        notifikasiData = [];
+        renderNotifikasi();
+        saveToLocalStorage();
+        showToast('🗑️ Semua notifikasi telah dihapus');
+      } else {
+        showToast('📭 Tidak ada notifikasi untuk dihapus');
+      }
+    }
+
+    // Update badge di navbar
+    function updateBadge() {
+      const unreadCount = notifikasiData.filter(n => !n.read).length;
+      const badge = document.getElementById('notifBadge');
+      if (badge) {
+        badge.textContent = unreadCount > 0 ? unreadCount : '0';
+      }
+      // Simpan ke localStorage untuk sinkron dengan dashboard
+      localStorage.setItem('notifikasiUnread', unreadCount);
+    }
+
+    // Simpan ke localStorage
+    function saveToLocalStorage() {
+      localStorage.setItem('notifikasiData', JSON.stringify(notifikasiData));
+    }
+
+    // Load dari localStorage
+    function loadFromLocalStorage() {
+      const stored = localStorage.getItem('notifikasiData');
+      if (stored) {
+        notifikasiData = JSON.parse(stored);
+      }
+      // Sinkron badge untuk dashboard
+      const unreadCount = notifikasiData.filter(n => !n.read).length;
+      localStorage.setItem('notifikasiUnread', unreadCount);
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.style.display = 'block';
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, 2000);
+    }
+
+    // Dark Mode
+    function initTheme() {
+      const darkMode = localStorage.getItem('darkMode') === 'enabled';
+      if (darkMode) {
+        document.body.classList.add('dark');
+        const themeToggle = document.getElementById('themeToggle');
+        if (themeToggle) themeToggle.textContent = '☀️';
+      }
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('dark');
+      const isDark = document.body.classList.contains('dark');
+      localStorage.setItem('darkMode', isDark ? 'enabled' : 'disabled');
+      const themeToggle = document.getElementById('themeToggle');
+      if (themeToggle) themeToggle.textContent = isDark ? '☀️' : '🌙';
+      showToast(isDark ? '🌙 Mode gelap aktif' : '☀️ Mode terang aktif');
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      loadFromLocalStorage();
+      renderNotifikasi();
+      
+      const themeToggle = document.getElementById('themeToggle');
+      if (themeToggle) {
+        themeToggle.addEventListener('click', toggleTheme);
+      }
+      
+      const clearBtn = document.getElementById('clearAllBtn');
+      if (clearBtn) {
+        clearBtn.addEventListener('click', clearAllNotifications);
+      }
+      
+      // Update badge saat halaman ditampilkan
+      window.addEventListener('pageshow', () => {
+        loadFromLocalStorage();
+        renderNotifikasi();
+      });
+    });
+  </script>
+</body>
+</html>

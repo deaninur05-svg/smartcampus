@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tugas - Smart Campus | Deani</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* PALETTE BIRU DONGKER KALEM */
+    :root {
+      --navy-deep: #0A192F;
+      --navy-soft: #112240;
+      --navy-muted: #1E3A5F;
+      --blue-sky: #64FFDA;
+      --blue-soft: #7C9DF2;
+      --blue-pale: #A8C3F8;
+      --gray-bg: #F0F4FC;
+      --card-white: #FFFFFF;
+      --text-dark: #172A45;
+      --text-gray: #495670;
+      --text-light: #8892B0;
+      --border-soft: #E2E8F0;
+      --shadow-calm: 0 10px 25px -5px rgba(10, 25, 47, 0.08), 0 8px 10px -6px rgba(10, 25, 47, 0.02);
+      --shadow-hover: 0 20px 35px -10px rgba(10, 25, 47, 0.15);
+      --danger: #EF4444;
+      --success: #10B981;
+      --warning: #F59E0B;
+    }
+
+    body.dark {
+      --gray-bg: #0A0F1C;
+      --card-white: #111B2E;
+      --text-dark: #E6F1FF;
+      --text-gray: #98A9C7;
+      --text-light: #6B7FA8;
+      --border-soft: #1E2A44;
+      --shadow-calm: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+
+    body {
+      background: var(--gray-bg);
+      color: var(--text-dark);
+      padding-bottom: 80px;
+      transition: background 0.3s, color 0.2s;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: var(--card-white);
+      padding: 16px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-calm);
+    }
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--navy-deep);
+      letter-spacing: -0.3px;
+    }
+    body.dark .logo {
+      color: var(--blue-sky);
+    }
+    .logo span {
+      color: var(--blue-soft);
+      font-weight: 800;
+    }
+    .nav-icons {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+    .notif-icon {
+      position: relative;
+      cursor: pointer;
+      font-size: 1.4rem;
+      color: var(--text-gray);
+      transition: transform 0.2s;
+    }
+    .notif-icon:hover { transform: scale(1.05); }
+    .badge {
+      position: absolute;
+      top: -8px;
+      right: -12px;
+      background: var(--navy-muted);
+      color: white;
+      font-size: 0.6rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 20px;
+      min-width: 18px;
+      text-align: center;
+    }
+    #themeToggle {
+      cursor: pointer;
+      font-size: 1.3rem;
+      transition: transform 0.2s;
+      color: var(--text-gray);
+    }
+    #themeToggle:hover { transform: rotate(15deg); }
+
+    /* Container */
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Card */
+    .card {
+      background: var(--card-white);
+      border-radius: 28px;
+      padding: 22px 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-calm);
+      transition: all 0.25s ease;
+      border: 1px solid var(--border-soft);
+    }
+
+    h2 {
+      font-size: 1.3rem;
+      margin-bottom: 18px;
+      color: var(--navy-deep);
+    }
+    body.dark h2 {
+      color: var(--blue-sky);
+    }
+
+    /* Form Tambah Tugas */
+    .form-tambah-tugas {
+      background: var(--gray-bg);
+      padding: 20px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+    }
+
+    .form-tambah-tugas h3 {
+      margin-bottom: 15px;
+      color: var(--navy-deep);
+      font-size: 1rem;
+    }
+    body.dark .form-tambah-tugas h3 {
+      color: var(--blue-sky);
+    }
+
+    .input-group-tugas {
+      margin-bottom: 12px;
+    }
+
+    .input-group-tugas input,
+    .input-group-tugas select {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid var(--border-soft);
+      border-radius: 16px;
+      font-size: 14px;
+      background: var(--card-white);
+      color: var(--text-dark);
+      transition: all 0.3s;
+    }
+
+    .input-group-tugas input:focus,
+    .input-group-tugas select:focus {
+      outline: none;
+      border-color: var(--blue-sky);
+      box-shadow: 0 0 0 3px rgba(100, 255, 218, 0.2);
+    }
+
+    .btn-tambah {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, var(--navy-deep), var(--navy-muted));
+      border: none;
+      border-radius: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 14px;
+      color: white;
+    }
+
+    .btn-tambah:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, var(--navy-muted), var(--navy-deep));
+    }
+
+    /* Filter Tugas */
+    .filter-tugas {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .filter-tugas-btn {
+      padding: 8px 16px;
+      border: none;
+      background: var(--gray-bg);
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s;
+      color: var(--text-gray);
+    }
+
+    .filter-tugas-btn.active {
+      background: var(--navy-deep);
+      color: white;
+      font-weight: bold;
+    }
+    body.dark .filter-tugas-btn.active {
+      background: var(--blue-sky);
+      color: var(--navy-deep);
+    }
+
+    /* Statistik Tugas */
+    .tugas-stats {
+      display: flex;
+      gap: 20px;
+      justify-content: space-around;
+      margin-bottom: 20px;
+      padding: 15px;
+      background: var(--gray-bg);
+      border-radius: 16px;
+    }
+
+    .tugas-stat {
+      text-align: center;
+    }
+
+    .tugas-stat span {
+      font-size: 14px;
+      color: var(--text-gray);
+    }
+
+    .tugas-stat strong {
+      font-size: 20px;
+      display: block;
+      margin-top: 5px;
+      color: var(--navy-deep);
+    }
+    body.dark .tugas-stat strong {
+      color: var(--blue-sky);
+    }
+
+    /* Todo Item */
+    .todo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--gray-bg);
+      padding: 16px;
+      border-radius: 16px;
+      margin-bottom: 12px;
+      transition: all 0.2s;
+    }
+
+    .todo-item:hover {
+      transform: translateX(5px);
+    }
+
+    .todo-item.completed .todo-text {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+
+    .todo-left {
+      display: flex;
+      align-items: center;
+      flex: 1;
+      gap: 12px;
+    }
+
+    .todo-checkbox {
+      width: 22px;
+      height: 22px;
+      cursor: pointer;
+      accent-color: var(--blue-sky);
+    }
+
+    .todo-info {
+      flex: 1;
+    }
+
+    .todo-text {
+      font-weight: 600;
+      margin-bottom: 5px;
+      display: block;
+      color: var(--text-dark);
+    }
+
+    .todo-meta {
+      display: flex;
+      gap: 15px;
+      font-size: 11px;
+      color: var(--text-gray);
+      flex-wrap: wrap;
+    }
+
+    .todo-delete {
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 12px;
+      transition: all 0.2s;
+      color: var(--danger);
+    }
+
+    .todo-delete:hover {
+      background: rgba(239, 68, 68, 0.1);
+      transform: scale(1.1);
+    }
+
+    .empty-tugas {
+      text-align: center;
+      padding: 40px;
+      color: var(--text-gray);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card-white);
+      backdrop-filter: blur(12px);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 20px 22px;
+      border-top: 1px solid var(--border-soft);
+    }
+    .nav-item {
+      text-decoration: none;
+      color: var(--text-gray);
+      font-size: 0.7rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .nav-item.active {
+      color: var(--navy-deep);
+      transform: translateY(-2px);
+    }
+    body.dark .nav-item.active {
+      color: var(--blue-sky);
+    }
+    .nav-item span:first-child {
+      font-size: 1.4rem;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy-deep);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      display: none;
+      z-index: 999;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo"><span>Smart</span>Campus</div>
+    <div class="nav-icons">
+      <div class="notif-icon" onclick="location.href='notifikasi.html'">🔔 <span class="badge" id="notifBadge">3</span></div>
+      <div id="themeToggle">🌙</div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="card">
+      <h2>📚 Daftar Tugas</h2>
+      
+      <!-- Form Tambah Tugas -->
+      <div class="form-tambah-tugas">
+        <h3>➕ Tambah Tugas Baru</h3>
+        <div class="input-group-tugas">
+          <input type="text" id="namaTugas" placeholder="Nama tugas... (contoh: Tugas Pemrograman Web)" autocomplete="off">
+        </div>
+        <div class="input-group-tugas">
+          <input type="date" id="deadlineTugas">
+        </div>
+        <div class="input-group-tugas">
+          <select id="matkulTugas">
+            <option value="">Pilih Mata Kuliah</option>
+            <option value="Pemrograman Web">Pemrograman Web</option>
+            <option value="Basis Data">Basis Data</option>
+            <option value="Jaringan Komputer">Jaringan Komputer</option>
+            <option value="Analisa Sistem">Analisa Sistem</option>
+            <option value="KPAM">KPAM</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+        <button class="btn-tambah" onclick="tambahTugas()">+ Tambah Tugas</button>
+      </div>
+
+      <!-- Filter Tugas -->
+      <div class="filter-tugas">
+        <button class="filter-tugas-btn active" data-filter="all">Semua</button>
+        <button class="filter-tugas-btn" data-filter="pending">Belum</button>
+        <button class="filter-tugas-btn" data-filter="completed">Selesai</button>
+      </div>
+
+      <!-- Statistik -->
+      <div class="tugas-stats">
+        <div class="tugas-stat">
+          <span>📋 Total Tugas</span>
+          <strong id="totalTugasCount">0</strong>
+        </div>
+        <div class="tugas-stat">
+          <span>✅ Selesai</span>
+          <strong id="selesaiCount">0</strong>
+        </div>
+        <div class="tugas-stat">
+          <span>⏳ Pending</span>
+          <strong id="pendingCount">0</strong>
+        </div>
+      </div>
+
+      <!-- Daftar Tugas -->
+      <div id="tugasList"></div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <a href="dashboard.html" class="nav-item">🏠 Home</a>
+    <a href="jadwal.html" class="nav-item">📅 Jadwal</a>
+    <a href="tugas.html" class="nav-item active">📚 Tugas</a>
+    <a href="profil.html" class="nav-item">👤 Profil</a>
+  </nav>
+
+  <div id="toast"></div>
+
+  <script>
+    // Data tugas dengan localStorage
+    let tugasData = [];
+
+    // Load data dari localStorage
+    function loadTugasData() {
+      const stored = localStorage.getItem('tugasSmartCampus');
+      if (stored) {
+        tugasData = JSON.parse(stored);
+      } else {
+        // Data default untuk Deani
+        tugasData = [
+          { id: 1, nama: "Final Project Smart Campus Mobile", matkul: "Pemrograman Web", deadline: "2024-12-20", completed: false, createdAt: new Date().toISOString() },
+          { id: 2, nama: "UAS Pemrograman WEB II", matkul: "Pemrograman Web", deadline: "2024-12-25", completed: false, createdAt: new Date().toISOString() },
+          { id: 3, nama: "ERD & Implementasi Basis Data", matkul: "Basis Data", deadline: "2024-12-18", completed: true, createdAt: new Date().toISOString() },
+          { id: 4, nama: "Dokumen SKPL Analisa Sistem", matkul: "Analisa Sistem", deadline: "2024-12-22", completed: false, createdAt: new Date().toISOString() },
+          { id: 5, nama: "Laporan Praktikum Jaringan", matkul: "Jaringan Komputer", deadline: "2024-12-19", completed: true, createdAt: new Date().toISOString() },
+          { id: 6, nama: "Laporan Akhir KPAM", matkul: "KPAM", deadline: "2024-12-28", completed: false, createdAt: new Date().toISOString() }
+        ];
+        saveTugasData();
+      }
+    }
+
+    // Save ke localStorage
+    function saveTugasData() {
+      localStorage.setItem('tugasSmartCampus', JSON.stringify(tugasData));
+      updateNotifBadge();
+    }
+
+    // Update badge notifikasi
+    function updateNotifBadge() {
+      const pendingMendekat = tugasData.filter(t => !t.completed && isDeadlineMendekat(t.deadline)).length;
+      const badge = document.getElementById('notifBadge');
+      if (badge) {
+        badge.textContent = pendingMendekat + 2;
+      }
+    }
+
+    // Format tanggal ke Indonesia
+    function formatTanggal(tanggal) {
+      if (!tanggal) return 'Tidak ada deadline';
+      const tgl = new Date(tanggal);
+      const options = { day: 'numeric', month: 'long', year: 'numeric' };
+      return tgl.toLocaleDateString('id-ID', options);
+    }
+
+    // Cek deadline mendekat (kurang dari 3 hari)
+    function isDeadlineMendekat(deadline) {
+      if (!deadline) return false;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const deadlineDate = new Date(deadline);
+      const diffTime = deadlineDate - today;
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      return diffDays >= 0 && diffDays <= 3;
+    }
+
+    // Cek deadline sudah lewat
+    function isDeadlineLewat(deadline) {
+      if (!deadline) return false;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const deadlineDate = new Date(deadline);
+      return deadlineDate < today;
+    }
+
+    // Render daftar tugas dengan filter
+    let currentFilter = 'all';
+
+    function renderTugas() {
+      const container = document.getElementById('tugasList');
+      let filteredTugas = [...tugasData];
+      
+      // Filter berdasarkan status
+      if (currentFilter === 'pending') {
+        filteredTugas = filteredTugas.filter(t => !t.completed);
+      } else if (currentFilter === 'completed') {
+        filteredTugas = filteredTugas.filter(t => t.completed);
+      }
+      
+      // Urutkan: yang belum selesai di atas, deadline terdekat lebih dulu
+      filteredTugas.sort((a, b) => {
+        if (a.completed !== b.completed) return a.completed ? 1 : -1;
+        if (a.deadline && b.deadline) return new Date(a.deadline) - new Date(b.deadline);
+        return 0;
+      });
+      
+      // Update statistik
+      const total = tugasData.length;
+      const selesai = tugasData.filter(t => t.completed).length;
+      const pending = total - selesai;
+      
+      document.getElementById('totalTugasCount').textContent = total;
+      document.getElementById('selesaiCount').textContent = selesai;
+      document.getElementById('pendingCount').textContent = pending;
+      
+      if (filteredTugas.length === 0) {
+        container.innerHTML = `<div class="empty-tugas">📭 Belum ada tugas<br>Tambahkan tugas baru di atas!</div>`;
+        return;
+      }
+      
+      container.innerHTML = filteredTugas.map(tugas => {
+        const mendekat = !tugas.completed && isDeadlineMendekat(tugas.deadline);
+        const lewat = !tugas.completed && isDeadlineLewat(tugas.deadline);
+        
+        let deadlineBadge = '';
+        if (lewat) {
+          deadlineBadge = '<span style="background:#EF4444; color:white; padding:2px 8px; border-radius:12px; font-size:10px;">⚠️ Terlambat</span>';
+        } else if (mendekat) {
+          deadlineBadge = '<span style="background:#F59E0B; color:white; padding:2px 8px; border-radius:12px; font-size:10px;">⏰ Deadline Mendekat</span>';
+        }
+        
+        return `
+          <div class="todo-item ${tugas.completed ? 'completed' : ''}" data-id="${tugas.id}">
+            <div class="todo-left">
+              <input type="checkbox" class="todo-checkbox" data-id="${tugas.id}" ${tugas.completed ? 'checked' : ''}>
+              <div class="todo-info">
+                <span class="todo-text">${escapeHtml(tugas.nama)}</span>
+                <div class="todo-meta">
+                  <span>📚 ${escapeHtml(tugas.matkul)}</span>
+                  ${tugas.deadline ? `<span>📅 ${formatTanggal(tugas.deadline)}</span>` : '<span>📅 Tanpa deadline</span>'}
+                  ${deadlineBadge}
+                </div>
+              </div>
+            </div>
+            <button class="todo-delete" data-id="${tugas.id}" onclick="hapusTugas(${tugas.id})">🗑️</button>
+          </div>
+        `;
+      }).join('');
+      
+      // Event listener untuk checkbox
+      document.querySelectorAll('.todo-checkbox').forEach(cb => {
+        cb.addEventListener('change', function() {
+          const id = parseInt(this.dataset.id);
+          const tugas = tugasData.find(t => t.id === id);
+          if (tugas) {
+            tugas.completed = this.checked;
+            saveTugasData();
+            renderTugas();
+            showToast(this.checked ? '✅ Tugas selesai! Selamat!' : '📝 Tugas dibatalkan selesai');
+          }
+        });
+      });
+    }
+    
+    // Escape HTML
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+    
+    // Tambah tugas baru
+    function tambahTugas() {
+      const nama = document.getElementById('namaTugas').value.trim();
+      const deadline = document.getElementById('deadlineTugas').value;
+      const matkul = document.getElementById('matkulTugas').value;
+      
+      if (!nama) {
+        showToast('❌ Nama tugas tidak boleh kosong!');
+        return;
+      }
+      
+      const newId = tugasData.length > 0 ? Math.max(...tugasData.map(t => t.id)) + 1 : 1;
+      
+      tugasData.push({
+        id: newId,
+        nama: nama,
+        matkul: matkul || 'Lainnya',
+        deadline: deadline || null,
+        completed: false,
+        createdAt: new Date().toISOString()
+      });
+      
+      saveTugasData();
+      renderTugas();
+      
+      // Reset form
+      document.getElementById('namaTugas').value = '';
+      document.getElementById('deadlineTugas').value = '';
+      document.getElementById('matkulTugas').value = '';
+      
+      showToast('✅ Tugas berhasil ditambahkan!');
+    }
+    
+    // Hapus tugas
+    function hapusTugas(id) {
+      if (confirm('Yakin ingin menghapus tugas ini?')) {
+        tugasData = tugasData.filter(t => t.id !== id);
+        saveTugasData();
+        renderTugas();
+        showToast('🗑️ Tugas telah dihapus');
+      }
+    }
+    
+    // Filter handling
+    function initFilterButtons() {
+      const btns = document.querySelectorAll('.filter-tugas-btn');
+      btns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          btns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentFilter = btn.dataset.filter;
+          renderTugas();
+          showToast(currentFilter === 'all' ? 'Menampilkan semua tugas' : (currentFilter === 'pending' ? 'Menampilkan tugas belum selesai' : 'Menampilkan tugas selesai'));
+        });
+      });
+    }
+    
+    // Toast
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.style.display = 'block';
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, 2000);
+    }
+    
+    // Dark Mode
+    function initTheme() {
+      const darkMode = localStorage.getItem('darkMode') === 'enabled';
+      if (darkMode) {
+        document.body.classList.add('dark');
+        const themeToggle = document.getElementById('themeToggle');
+        if (themeToggle) themeToggle.textContent = '☀️';
+      }
+    }
+    
+    function toggleTheme() {
+      document.body.classList.toggle('dark');
+      const isDark = document.body.classList.contains('dark');
+      localStorage.setItem('darkMode', isDark ? 'enabled' : 'disabled');
+      const themeToggle = document.getElementById('themeToggle');
+      if (themeToggle) themeToggle.textContent = isDark ? '☀️' : '🌙';
+      showToast(isDark ? '🌙 Mode gelap aktif' : '☀️ Mode terang aktif');
+    }
+    
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      loadTugasData();
+      renderTugas();
+      initFilterButtons();
+      updateNotifBadge();
+      
+      const themeToggle = document.getElementById('themeToggle');
+      if (themeToggle) {
+        themeToggle.addEventListener('click', toggleTheme);
+      }
+      
+      // Enter key untuk tambah tugas
+      const namaInput = document.getElementById('namaTugas');
+      if (namaInput) {
+        namaInput.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') tambahTugas();
+        });
+      }
+      
+      // Sinkron badge dari storage
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'tugasSmartCampus') {
+          loadTugasData();
+          renderTugas();
+          updateNotifBadge();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
