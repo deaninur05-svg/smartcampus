@@ -135,12 +135,7 @@
       border: none;
     }
     
-    /* Avatar dengan dukungan foto */
-    .avatar-container {
-      position: relative;
-      display: inline-block;
-      margin-bottom: 12px;
-    }
+    /* Avatar tanpa tombol edit */
     .avatar {
       width: 90px;
       height: 90px;
@@ -149,27 +144,7 @@
       border: 3px solid var(--blue-sky);
       box-shadow: 0 6px 14px rgba(0,0,0,0.15);
       background: var(--navy-soft);
-    }
-    .avatar-edit-btn {
-      position: absolute;
-      bottom: 2px;
-      right: 2px;
-      background: var(--blue-sky);
-      border: none;
-      border-radius: 50%;
-      width: 28px;
-      height: 28px;
-      font-size: 0.8rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.2s;
-      color: var(--navy-deep);
-      font-weight: bold;
-    }
-    .avatar-edit-btn:hover {
-      transform: scale(1.1);
+      margin-bottom: 12px;
     }
     
     .welcome-card h2 {
@@ -426,11 +401,6 @@
       font-size: 0.85rem;
     }
 
-    /* File input hidden */
-    #avatarInput {
-      display: none;
-    }
-
     ::-webkit-scrollbar {
       width: 4px;
     }
@@ -446,7 +416,7 @@
 </head>
 <body>
   <nav class="navbar">
-    <div class="logo"> <span>Smart</span>Campus</div>
+    <div class="logo">🌊 <span>Smart</span>Campus</div>
     <div class="nav-icons">
       <div class="notif-icon" onclick="location.href='notifikasi.html'">
         🔔 <span id="notifBadge" class="badge">3</span>
@@ -456,15 +426,11 @@
   </nav>
 
   <div class="container">
-    <!-- Profile Card dengan Foto -->
+    <!-- Profile Card dengan Foto TETAP (tidak bisa diganti) -->
     <div class="card welcome-card">
-      <div class="avatar-container">
-        <img id="profileAvatar" class="avatar" src="https://ui-avatars.com/api/?background=64FFDA&color=0A192F&rounded=true&size=90&bold=true&name=DN" alt="Profile">
-        <button class="avatar-edit-btn" onclick="document.getElementById('avatarInput').click()">✎</button>
-      </div>
-      <input type="file" id="avatarInput" accept="deani.jpeg*" style="display: none;">
+      <img src="deani.jpeg" class="avatar" alt="Profile" onerror="this.src='https://ui-avatars.com/api/?background=64FFDA&color=0A192F&rounded=true&size=90&bold=true&name=DN'">
       <h2 id="greetingText">Halo, Deani 👋</h2>
-      <p>Kelola jadwal & tugas dengan tenang. Tetap fokus dan konsisten.</p>
+      <p>🌊 Kelola jadwal & tugas dengan tenang. Tetap fokus dan konsisten.</p>
     </div>
 
     <!-- Statistik -->
@@ -701,34 +667,6 @@
       }
     }
 
-    // Fungsi untuk ganti foto profil
-    function setupAvatarUpload() {
-      const avatarInput = document.getElementById('avatarInput');
-      const avatarImg = document.getElementById('profileAvatar');
-      
-      // Load saved avatar from localStorage
-      const savedAvatar = localStorage.getItem('userAvatar');
-      if (savedAvatar) {
-        avatarImg.src = savedAvatar;
-      }
-      
-      avatarInput.addEventListener('change', function(e) {
-        const file = e.target.files[0];
-        if (file && file.type.startsWith('image/')) {
-          const reader = new FileReader();
-          reader.onload = function(event) {
-            const imgData = event.target.result;
-            avatarImg.src = imgData;
-            localStorage.setItem('userAvatar', imgData);
-            showToast('📸 Foto profil berhasil diubah!');
-          };
-          reader.readAsDataURL(file);
-        } else {
-          showToast('❌ Pilih file gambar yang valid!');
-        }
-      });
-    }
-
     function showQuickAdd() {
       showToast('✨ Tambah tugas cepat: buka halaman Tugas');
     }
@@ -781,7 +719,6 @@
     document.addEventListener('DOMContentLoaded', () => {
       initTheme();
       refreshDashboard();
-      setupAvatarUpload();
       
       const themeToggle = document.getElementById('themeToggle');
       if (themeToggle) {

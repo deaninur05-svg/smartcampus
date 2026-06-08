@@ -135,11 +135,7 @@
       text-align: center;
     }
 
-    .avatar-container {
-      position: relative;
-      display: inline-block;
-    }
-
+    /* Avatar TANPA tombol edit */
     .profile-avatar {
       width: 120px;
       height: 120px;
@@ -148,28 +144,7 @@
       border: 4px solid var(--blue-sky);
       box-shadow: 0 6px 14px rgba(0,0,0,0.15);
       background: var(--navy-soft);
-    }
-
-    .avatar-edit-btn {
-      position: absolute;
-      bottom: 5px;
-      right: 5px;
-      background: var(--blue-sky);
-      border: none;
-      border-radius: 50%;
-      width: 32px;
-      height: 32px;
-      font-size: 0.9rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.2s;
-      color: var(--navy-deep);
-      font-weight: bold;
-    }
-    .avatar-edit-btn:hover {
-      transform: scale(1.1);
+      margin-bottom: 12px;
     }
 
     .profile-name {
@@ -346,16 +321,11 @@
       z-index: 999;
       white-space: nowrap;
     }
-
-    /* File input hidden */
-    #avatarInput {
-      display: none;
-    }
   </style>
 </head>
 <body>
   <nav class="navbar">
-    <div class="logo"> <span>Smart</span>Campus</div>
+    <div class="logo">🌊 <span>Smart</span>Campus</div>
     <div class="nav-icons">
       <div class="notif-icon" onclick="location.href='notifikasi.html'">🔔 <span class="badge" id="notifBadge">3</span></div>
       <div id="themeToggle">🌙</div>
@@ -365,12 +335,8 @@
   <div class="container">
     <div class="card profile-card">
       <div class="profile-header">
-        <!-- Avatar dengan upload foto -->
-        <div class="avatar-container">
-          <img id="profileAvatar" src="https://ui-avatars.com/api/?background=64FFDA&color=0A192F&rounded=true&size=120&bold=true&name=DN" alt="Profile" class="profile-avatar">
-          <button class="avatar-edit-btn" onclick="document.getElementById('avatarInput').click()">✎</button>
-        </div>
-        <input type="file" id="avatarInput" accept="image/*" style="display: none;">
+        <!-- Foto TETAP (tidak bisa diganti) -->
+        <img src="deani.jpeg" alt="Profile" class="profile-avatar" onerror="this.src='https://ui-avatars.com/api/?background=64FFDA&color=0A192F&rounded=true&size=120&bold=true&name=DN'">
         <h2 class="profile-name">Deani Nurfitria Kusnadi</h2>
         <p class="nim">NIM: 24230200</p>
         <div class="bio-text">
@@ -457,40 +423,11 @@
       }, 2000);
     }
 
-    // Avatar upload
-    function setupAvatarUpload() {
-      const avatarInput = document.getElementById('avatarInput');
-      const avatarImg = document.getElementById('profileAvatar');
-      
-      // Load saved avatar from localStorage
-      const savedAvatar = localStorage.getItem('userAvatar');
-      if (savedAvatar) {
-        avatarImg.src = savedAvatar;
-      }
-      
-      avatarInput.addEventListener('change', function(e) {
-        const file = e.target.files[0];
-        if (file && file.type.startsWith('image/')) {
-          const reader = new FileReader();
-          reader.onload = function(event) {
-            const imgData = event.target.result;
-            avatarImg.src = imgData;
-            localStorage.setItem('userAvatar', imgData);
-            showToast('📸 Foto profil berhasil diubah!');
-          };
-          reader.readAsDataURL(file);
-        } else {
-          showToast('❌ Pilih file gambar yang valid!');
-        }
-      });
-    }
-
-    // Dark Mode - Default DARK
+    // Dark Mode
     function initTheme() {
       const savedTheme = localStorage.getItem('darkMode');
       
       if (savedTheme === null) {
-        // Default ke dark mode
         document.body.classList.add('dark');
         localStorage.setItem('darkMode', 'enabled');
         const themeToggle = document.getElementById('themeToggle');
@@ -535,14 +472,12 @@
 
     function logout() {
       localStorage.removeItem('user');
-      localStorage.removeItem('userAvatar');
       window.location.href = 'login.html';
     }
 
     // Initialize
     document.addEventListener('DOMContentLoaded', () => {
       initTheme();
-      setupAvatarUpload();
       updateBadge();
       
       const themeToggle = document.getElementById('themeToggle');
@@ -550,7 +485,6 @@
         themeToggle.addEventListener('click', toggleTheme);
       }
       
-      // Sinkron badge saat halaman ditampilkan
       window.addEventListener('pageshow', updateBadge);
     });
   </script>
